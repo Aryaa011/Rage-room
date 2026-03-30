@@ -1,0 +1,255 @@
+/* ══════════════════════════════════════════
+   PIXEL RAGE ROOM — style.css (v4)
+   ══════════════════════════════════════════ */
+
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+body { font-family: 'Press Start 2P', monospace; color: #fff; position: relative; }
+
+/* ── Background & Overlays ── */
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background: url('assets/bg.jpg') center / cover no-repeat;
+  z-index: -2;
+}
+
+.bg-overlay {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,.25) 0%, rgba(0,0,0,.65) 100%);
+}
+
+/* ── Flash Overlay (for hammer hits) ── */
+.flash-overlay { position: fixed; inset: 0; z-index: 9999; pointer-events: none; background: #fff; opacity: 0; }
+@keyframes flashScreen { 0% { opacity: 0.8; } 100% { opacity: 0; } }
+.flash-hit { animation: flashScreen 0.05s ease-out forwards; }
+
+
+/* ── Shake Wrapper ── */
+#shakeWrap { width: 100%; height: 100dvh; display: flex; flex-direction: column; position: relative; }
+
+@keyframes screenShake {
+  0%   { transform: translate(0,0) rotate(0deg); }
+  15%  { transform: translate(-5px, 3px) rotate(-0.5deg); }
+  30%  { transform: translate(5px,-3px) rotate(0.5deg); }
+  45%  { transform: translate(-4px, 4px) rotate(-0.4deg); }
+  60%  { transform: translate(4px,-2px) rotate(0.3deg); }
+  75%  { transform: translate(-2px, 2px) rotate(-0.2deg); }
+  90%  { transform: translate(2px,-1px) rotate(0.1deg); }
+  100% { transform: translate(0,0) rotate(0deg); }
+}
+#shakeWrap.shaking { animation: screenShake 0.38s ease-out forwards; }
+
+
+/* ══════════════════════════════════════════
+   HEADER
+   ══════════════════════════════════════════ */
+.site-header { width: 100%; padding: 18px 16px 12px; text-align: center; position: relative; z-index: 10; flex-shrink: 0; }
+.site-title {
+  font-size: clamp(1rem, 4vw, 2.2rem); letter-spacing: .05em; line-height: 1.4;
+  text-shadow: 0 0 8px #ff4dff, 0 0 20px #ff4dff, 4px 4px 0 #6600cc, -2px -2px 0 #2200aa;
+}
+
+#resetBtn {
+  position: absolute; top: 18px; left: 16px; font-family: 'Press Start 2P', monospace;
+  font-size: .52rem; letter-spacing: .04em; color: #ff9fff;
+  background: rgba(80, 0, 120, .55); border: 1.5px solid rgba(255, 100, 255, .5); border-radius: 8px;
+  padding: 8px 12px; cursor: pointer; backdrop-filter: blur(6px);
+  box-shadow: 0 0 10px rgba(255, 77, 255, .3); z-index: 20; white-space: nowrap;
+}
+#resetBtn:active { transform: scale(.95); }
+
+
+/* ══════════════════════════════════════════
+   MAIN CANVAS & UNIFIED TARGET CARD
+   ══════════════════════════════════════════ */
+.canvas-area { flex: 1 1 auto; position: relative; z-index: 5; overflow: hidden; }
+
+.target-card {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -55%);
+  width: min(560px, 90vw); min-height: 280px; max-height: 68vh;
+  border: 2px solid rgba(255,100,255,.45); border-radius: 14px; overflow: hidden;
+  background: rgba(10,0,25,.75); backdrop-filter: blur(8px);
+  box-shadow: 0 0 0 1px rgba(255,100,255,.15), 0 0 30px rgba(180,50,255,.3), inset 0 0 40px rgba(100,0,160,.15);
+  cursor: crosshair; display: flex; align-items: center; justify-content: center;
+}
+
+/* ── Progressive Fire Effects ── */
+.content-wrapper {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  transition: filter 0.3s ease, opacity 0.4s ease; position: relative; z-index: 5;
+}
+.burn-overlay {
+  position: absolute; inset: 0; background: transparent; opacity: 0; pointer-events: none; z-index: 10;
+  transition: opacity 0.4s ease, background 0.4s ease, box-shadow 0.4s ease;
+  border-radius: inherit;
+}
+
+/* Dynamic Burn Stages (0 - 100) */
+.burn-stage-1 { background: rgba(0,0,0,0.5); opacity: 1; mix-blend-mode: multiply; }
+
+.burn-stage-2 {
+  background: radial-gradient(circle, rgba(0,0,0,0.1) 30%, rgba(40,5,0,0.95) 95%);
+  box-shadow: inset 0 0 50px rgba(255, 60, 0, 0.4);
+  opacity: 1; mix-blend-mode: hard-light;
+  animation: glowFlicker 2.5s infinite alternate ease-in-out;
+}
+
+.burn-stage-3 {
+  background: radial-gradient(circle, rgba(0,0,0,0.4) 20%, rgba(20,0,0,0.98) 85%);
+  box-shadow: inset 0 0 80px rgba(255, 60, 0, 0.7);
+  opacity: 1; mix-blend-mode: hard-light;
+  animation: glowFlicker 1.2s infinite alternate ease-in-out;
+}
+
+@keyframes glowFlicker {
+  0%   { opacity: 0.8; box-shadow: inset 0 0 30px rgba(255,60,0,0.3); }
+  50%  { opacity: 1;   box-shadow: inset 0 0 60px rgba(255,40,0,0.6); }
+  100% { opacity: 0.9; box-shadow: inset 0 0 40px rgba(255,90,0,0.4); }
+}
+
+.stage-4-dead { opacity: 0 !important; transition: opacity 0.5s ease; pointer-events: none; }
+
+@keyframes ashFloat {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.8; }
+  90% { opacity: 0.8; }
+  100% { transform: translateY(-150px) rotate(180deg); opacity: 0; }
+}
+
+.ash-particle {
+  position: absolute; width: 4px; height: 4px; background: #666; border-radius: 50%;
+  pointer-events: none; z-index: 30; opacity: 0; mix-blend-mode: screen;
+  box-shadow: 0 0 4px #444; animation: ashFloat 2s linear forwards;
+}
+
+/* ── Hit Reaction Physics ── */
+@keyframes hitReaction {
+  0%   { transform: translate(-50%, -55%) scale(1) rotate(0deg); }
+  35%  { transform: translate(-50%, -55%) scale(0.95) rotate(var(--hit-rot, 2deg)); }
+  100% { transform: translate(-50%, -55%) scale(1) rotate(0deg); }
+}
+.hit-react {
+  animation: hitReaction 0.22s cubic-bezier(0.2, 1, 0.3, 1) forwards;
+}
+
+/* Close button */
+.target-close {
+  position: absolute; top: 10px; right: 12px; z-index: 30;
+  background: rgba(200,0,200,.4); border: 1.5px solid rgba(255,100,255,.6); border-radius: 6px;
+  color: #fff; font-size: 1rem; width: 32px; height: 32px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; line-height: 1;
+  box-shadow: 0 0 8px rgba(255,0,255,.4);
+}
+
+/* ── Card States ── */
+.card-state { 
+  width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 20px; 
+  position: relative; z-index: 100; pointer-events: auto;
+}
+.card-state[hidden] { display: none !important; }
+
+/* Initial Prompt */
+.drop-icons-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: center; }
+.dz-icon-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 18px;
+  border-radius: 10px; border: 2px solid rgba(255,100,255,.4); background: rgba(255,255,255,.06);
+  color: #e8b4ff; font-family: 'Press Start 2P', monospace; font-size: .52rem; letter-spacing: .05em;
+  cursor: pointer; line-height: 1.6;
+}
+.dz-svg { width: 32px; height: 32px; flex-shrink: 0; }
+.dz-file-input { display: none; }
+.dz-upload-btn { cursor: pointer; }
+.dz-divider { font-size: .55rem; color: rgba(255,200,255,.6); }
+.drop-label { font-size: clamp(.55rem, 1.8vw, .78rem); color: rgba(240,200,255,.75); text-align: center; line-height: 1.8; }
+
+/* Twitter Input */
+.tw-label { font-size: .55rem; color: #cc88ff; letter-spacing: .05em; }
+.tw-url-input {
+  width: 80%; max-width: 400px; font-family: 'Press Start 2P', monospace; font-size: .52rem;
+  background: rgba(40,0,80,.7); border: 1.5px solid rgba(255,100,255,.35); border-radius: 8px;
+  color: #fff; padding: 12px 14px; outline: none; letter-spacing: .03em; position: relative; z-index: 105; pointer-events: auto;
+}
+.tw-url-input:focus { border-color: #ff4dff; box-shadow: 0 0 8px rgba(255,77,255,.4); }
+.tw-url-input::placeholder { color: rgba(200,150,255,.4); }
+.tw-actions { display: flex; gap: 12px; position: relative; z-index: 105; pointer-events: auto; }
+.tw-submit-btn, .tw-cancel-btn { font-family: 'Press Start 2P', monospace; font-size: .5rem; padding: 10px 16px; border-radius: 8px; cursor: pointer; border: 1.5px solid; position: relative; pointer-events: auto; z-index: 106; }
+.tw-submit-btn { background: rgba(255,77,255,.25); border-color: #ff4dff; color: #ff9fff; box-shadow: 0 0 10px rgba(255,77,255,.3); }
+.tw-cancel-btn { background: rgba(80,0,120,.3); border-color: rgba(180,50,255,.4); color: #cc88ff; }
+
+/* Dynamic Target Display Area */
+.target-display-area { 
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; 
+}
+.target-img { width: 100%; max-height: 60vh; object-fit: contain; display: block; border-radius: 12px; }
+.twitter-tweet { margin: 0 auto !important; max-width: 100% !important; }
+
+/* Intercept overlay for iframes */
+.tweet-wrapper { position: relative; width: 100%; max-width: 500px; display: block; margin: 0 auto; }
+.tweet-iframe-container { pointer-events: none !important; user-select: none; }
+.tweet-iframe-container iframe { pointer-events: none !important; }
+
+
+/* ── Impact Layer ── */
+.impact-layer { position: absolute; inset: 0; pointer-events: none; z-index: 20; overflow: hidden; }
+.impact-mark {
+  position: absolute; transform: translate(-50%, -50%) scale(0);
+  transition: transform .15s cubic-bezier(.17,.89,.32,1.28);
+  pointer-events: none; image-rendering: pixelated;
+}
+.impact-mark.visible { transform: translate(-50%, -50%) scale(1); }
+
+/* SVG Crack Blending utility */
+.svg-crack {
+  position: absolute; transform: translate(-50%, -50%) scale(0);
+  width: 140px; height: 140px; pointer-events: none; z-index: 21;
+  transition: transform .1s cubic-bezier(.17,.89,.32,1.28);
+  mix-blend-mode: overlay; opacity: 0.8;
+}
+.svg-crack.visible { transform: translate(-50%, -50%) scale(1); }
+
+
+/* ══════════════════════════════════════════
+   FLY LAYER
+   ══════════════════════════════════════════ */
+#flyLayer { position: fixed; inset: 0; pointer-events: none; z-index: 500; overflow: visible; }
+.fly-obj { position: absolute; width: 72px; height: 72px; object-fit: contain; image-rendering: pixelated; pointer-events: none; will-change: transform; transform-origin: center center; }
+
+/* ══════════════════════════════════════════
+   BOTTOM TOOLBAR
+   ══════════════════════════════════════════ */
+.toolbar {
+  position: fixed; bottom: 0; left: 0; width: 100%; z-index: 100; display: flex; align-items: center; justify-content: space-evenly;
+  padding: 8px 12px max(14px, env(safe-area-inset-bottom)); background: rgba(12,0,28,.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(180,50,255,.3); border-radius: 20px 20px 0 0; box-shadow: 0 -4px 28px rgba(140,0,255,.25);
+}
+.tool-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 14px;
+  border: 2px solid transparent; border-radius: 12px; background: rgba(255,255,255,.05); cursor: pointer; outline: none; min-width: 68px; flex: 1 1 0; max-width: 110px;
+}
+.tool-btn.active { border-color: #ff4dff; background: rgba(255,77,255,.18); box-shadow: 0 0 10px rgba(255,77,255,.4), inset 0 0 8px rgba(255,77,255,.1); }
+.tool-btn:focus-visible { outline: 2px solid #ff4dff; outline-offset: 2px; }
+.tool-img { width: clamp(44px,8vw,64px); height: clamp(44px,8vw,64px); object-fit: contain; image-rendering: pixelated; display: block; }
+.tool-name { font-family: 'Press Start 2P', monospace; font-size: clamp(.4rem,1.2vw,.58rem); color: #ddb8ff; letter-spacing: .05em; white-space: nowrap; }
+.tool-btn.active .tool-name { color: #ff9fff; }
+
+/* ══════════════════════════════════════════
+   MOBILE
+   ══════════════════════════════════════════ */
+@media (max-width: 480px) {
+  body { overflow: auto; }
+  .site-header { display: flex; flex-direction: column; align-items: center; padding: 12px 12px 8px; }
+  #resetBtn { position: relative; top: 0; left: 0; align-self: flex-start; margin-bottom: 12px; box-shadow: none; }
+  .canvas-area { padding-bottom: 115px; }
+  .drop-icons-row { flex-direction: column; gap: 12px; }
+  .dz-icon-btn { flex-direction: row; gap: 10px; padding: 10px 16px; width: 100%; max-width: 240px; }
+  .target-card { width: 95vw; min-height: 220px; }
+  .toolbar { padding: 8px 6px max(12px, env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; }
+  .tool-btn { padding: 8px 6px; min-width: 56px; gap: 4px; }
+  .tool-img  { width: 46px; height: 46px; }
+  .tool-name { font-size: .38rem; }
+}
+@media (max-width: 360px) {
+  .tool-name { display: none; }
+  .tool-btn { padding: 10px 4px; }
+}

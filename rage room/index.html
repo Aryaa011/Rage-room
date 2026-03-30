@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIXEL RAGE ROOM</title>
+  <meta name="description" content="Pixel Rage Room – throw things at your target and let off some steam!" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+</head>
+<body>
+
+  <!-- ── BACKGROUND OVERLAY ── -->
+  <div class="bg-overlay"></div>
+  <div id="flashOverlay" class="flash-overlay"></div>
+
+  <!-- ── SCREEN-SHAKE WRAPPER ── -->
+  <div id="shakeWrap">
+    <header class="site-header">
+      <button id="resetBtn" aria-label="Reset all effects">↺ Reset</button>
+      <h1 class="site-title">PIXEL RAGE ROOM</h1>
+    </header>
+
+    <main class="canvas-area">
+      <div class="target-card" id="targetCard">
+        
+        <div id="burnOverlay" class="burn-overlay"></div>
+        
+        <div id="contentWrapper" class="content-wrapper">
+          <button class="target-close" id="targetClose" aria-label="Remove target" hidden>✕</button>
+
+          <!-- STATE 1: INITIAL PROMPT -->
+          <div id="stateInitial" class="card-state">
+            <div class="drop-icons-row">
+              <button class="dz-icon-btn" id="twitterBtn" title="Paste Twitter/X link">
+                <svg class="dz-svg" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.74l7.73-8.835L2.018 2.25H8.08l4.261 5.634 5.903-5.634Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z"/>
+                </svg>
+                <span>Twitter / X</span>
+              </button>
+              <span class="dz-divider">or</span>
+              <button class="dz-icon-btn dz-upload-btn" id="uploadBtn" title="Upload a photo">
+                <input type="file" accept="image/*" id="fileInput" class="dz-file-input" />
+                <svg class="dz-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <polyline points="21 15 16 10 5 21"/>
+                </svg>
+                <span>Upload Photo</span>
+              </button>
+            </div>
+            <p class="drop-label">Click here to add your target</p>
+          </div>
+
+          <!-- STATE 2: TWITTER INPUT -->
+          <div id="stateTwitterInput" class="card-state" hidden>
+            <p class="tw-label">Paste a Tweet / X link:</p>
+            <input type="url" id="twitterUrlInput" class="tw-url-input" placeholder="https://x.com/user/status/..." autocomplete="off" />
+            <div class="tw-actions">
+              <button class="tw-submit-btn" id="twitterSubmitBtn">Add Target</button>
+              <button class="tw-cancel-btn" id="twitterCancelBtn">Cancel</button>
+            </div>
+          </div>
+
+          <!-- STATE 3: DISPLAY TARGET -->
+          <div id="stateDisplay" class="card-state" hidden>
+            
+            <!-- Dynamic DOM container for actual Twitter embed or Image -->
+            <div id="targetDisplayArea" class="target-display-area"></div>
+
+          </div>
+        </div> <!-- end contentWrapper -->
+
+        <!-- Impact overlay layer (per-card) -->
+        <div id="impactLayer" class="impact-layer"></div>
+      </div> <!-- end targetCard -->
+    </main>
+
+    <nav class="toolbar" role="toolbar" aria-label="Weapon toolbar">
+      <button class="tool-btn active" id="tool-tomato" data-tool="tomato" aria-label="Tomato" aria-pressed="true">
+        <img src="assets/tomato.png" alt="Tomato" class="tool-img" />
+        <span class="tool-name">Tomato</span>
+      </button>
+      <button class="tool-btn" id="tool-hammer" data-tool="hammer" aria-label="Hammer" aria-pressed="false">
+        <img src="assets/hammer.png" alt="Hammer" class="tool-img" />
+        <span class="tool-name">Hammer</span>
+      </button>
+      <button class="tool-btn" id="tool-spray" data-tool="spray" aria-label="Spray" aria-pressed="false">
+        <img src="assets/spray.png" alt="Spray" class="tool-img" />
+        <span class="tool-name">Spray</span>
+      </button>
+      <button class="tool-btn" id="tool-fire" data-tool="fire" aria-label="Fire" aria-pressed="false">
+        <img src="assets/fire.png" alt="Fire" class="tool-img" />
+        <span class="tool-name">Fire</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="flyLayer" aria-hidden="true"></div>
+  <div id="ashParticleLayer" aria-hidden="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
