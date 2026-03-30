@@ -8,7 +8,7 @@ Pixel Rage Room is an interactive web experience where users can vent frustratio
 
 🚀 Live Demo
 
-👉 https://smashyou.netlify.app
+👉 https://smashthem.netlify.app
 
 ---
 
